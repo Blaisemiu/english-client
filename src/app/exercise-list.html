@@ -1,0 +1,94 @@
+<div class="page-heading">
+  <h1>Упражнения</h1>
+  @if (api.session()?.role === 'Teacher') {
+    <a mat-flat-button routerLink="/exercises/new">Добавить упражнение</a>
+  }
+</div>
+<div class="filters">
+  <label>Поиск <input type="search" [(ngModel)]="search" placeholder="Текст упражнения" /></label>
+  <label
+    >Тип
+    <select [(ngModel)]="selectedType">
+      <option [ngValue]="-1">Все типы</option>
+      @for (type of types; track type) {
+        <option [ngValue]="$index">{{ type }}</option>
+      }
+    </select>
+  </label>
+  <label
+    >Компетенция
+    <select [(ngModel)]="selectedCompetency">
+      <option [ngValue]="-1">Все компетенции</option>
+      @for (item of competencies; track item.id) {
+        <option [ngValue]="item.id">{{ item.name }}</option>
+      }
+    </select>
+  </label>
+  <label
+    >Вид
+    <select [(ngModel)]="view">
+      <option value="table">Таблица</option>
+      <option value="cards">Карточки</option>
+    </select>
+  </label>
+</div>
+@if (loading()) {
+  <p>Загрузка…</p>
+} @else if (error) {
+  <p class="error" role="alert">{{ error }}</p>
+  @if (!api.session()) {
+    <a routerLink="/login">Войти</a>
+  }
+} @else {
+  @let items = visibleExercises;
+  @if (items.length === 0) {
+    <p>Упражнения не найдены.</p>
+  } @else if (view === 'table') {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <button mat-button (click)="sortBy('id')">№{{ sortMark('id') }}</button>
+            </th>
+            <th>
+              <button mat-button (click)="sortBy('text')">Упражнение{{ sortMark('text') }}</button>
+            </th>
+            <th>
+              <button mat-button (click)="sortBy('type')">Тип{{ sortMark('type') }}</button>
+            </th>
+            <th>
+              <button mat-button (click)="sortBy('competency')">
+                Компетенция{{ sortMark('competency') }}
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item.id) {
+            <tr>
+              <td>{{ item.id }}</td>
+              <td>
+                <a [routerLink]="['/exercises', item.id]">{{ item.text }}</a>
+              </td>
+              <td>{{ types[item.type] }}</td>
+              <td>{{ competencyName(item.competencyId) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="cards">
+      @for (item of items; track item.id) {
+        <article class="panel">
+          <h2>
+            <a [routerLink]="['/exercises', item.id]">{{ item.text }}</a>
+          </h2>
+          <p>{{ types[item.type] }}</p>
+          <small>{{ competencyName(item.competencyId) }}</small>
+        </article>
+      }
+    </div>
+  }
+}

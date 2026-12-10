@@ -1,1 +1,144 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f8fb;
+  color: #202631;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+.site-toolbar {
+  min-height: 64px;
+  height: auto;
+  padding: 8px max(16px, calc((100% - 1040px) / 2));
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  white-space: normal;
+  border-bottom: 1px solid #dce1ea;
+}
+
+.site-toolbar nav,
+.actions,
+.filters,
+.page-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.site-toolbar nav {
+  gap: 4px;
+}
+.current {
+  text-decoration: underline;
+}
+.container {
+  width: min(1040px, calc(100% - 32px));
+  margin: 24px auto;
+}
+.page-heading {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.filters {
+  align-items: end;
+  margin-bottom: 16px;
+}
+h1 {
+  margin: 0 0 16px;
+  font-size: 1.75rem;
+}
+.page-heading h1 {
+  margin: 0;
+}
+a {
+  color: #1855a3;
+}
+.panel {
+  padding: 20px;
+  border: 1px solid #dce1ea;
+  border-radius: 12px;
+  background: #fff;
+}
+.narrow,
+.form-panel {
+  max-width: 620px;
+}
+.stack {
+  display: grid;
+  gap: 12px;
+}
+.stack > button {
+  justify-self: start;
+}
+label {
+  display: grid;
+  gap: 4px;
+}
+input:not([matInput]),
+select,
+textarea {
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #aeb8c8;
+  border-radius: 4px;
+  font: inherit;
+  background: #fff;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+.error {
+  color: #a12020;
+}
+.muted,
+small {
+  color: #505d70;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+th,
+td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #dce1ea;
+}
+.cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+.cards h2 {
+  font-size: 1rem;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+.exercise-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .pair button {
+    justify-self: start;
+  }
+}

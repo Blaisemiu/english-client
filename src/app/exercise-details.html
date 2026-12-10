@@ -1,0 +1,64 @@
+<p><a routerLink="/exercises">К упражнениям</a></p>
+@if (error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+@if (!exercise && pending()) {
+  <p>Загрузка…</p>
+}
+@if (exercise; as item) {
+  <h1>Упражнение №{{ item.id }}</h1>
+  <section class="panel">
+    <p class="muted">{{ types[item.type] }}</p>
+    <p class="exercise-text">{{ item.text }}</p>
+    @if (
+      api.session()?.role === 'Student' &&
+      (item.type === 0 || (item.type === 1 && item.terms?.length))
+    ) {
+      <form class="stack form-panel" #form="ngForm" (ngSubmit)="checkAnswer()">
+        @if (item.type === 0) {
+          <label>Ваш ответ <input name="answer" [(ngModel)]="answer" required /></label>
+        } @else if (item.type === 1) {
+          @for (term of item.terms ?? []; track term; let i = $index) {
+            <label
+              >{{ term }}
+              <select [name]="'term' + i" [(ngModel)]="matchingAnswers[term]" required>
+                <option value="" disabled>Выберите определение</option>
+                @for (definition of item.definitions ?? []; track $index) {
+                  <option [value]="definition">{{ definition }}</option>
+                }
+              </select>
+            </label>
+          }
+        }
+        <button
+          mat-flat-button
+          [disabled]="pending() || form.invalid || (item.type === 0 && !answer.trim())"
+        >
+          Проверить ответ
+        </button>
+      </form>
+      @if (result; as checked) {
+        <p role="status">
+          @if (checked.isCorrect !== undefined) {
+            {{ checked.isCorrect ? 'Верно.' : 'Неверно.' }}
+          }
+          Баллы {{ checked.score }} из {{ item.type === 1 ? (item.terms?.length ?? 0) : 1 }}.
+        </p>
+      }
+    } @else if (item.type === 1 && item.terms?.length) {
+      <p>Термины: {{ item.terms?.join(', ') }}</p>
+    }
+    @if (ownExercise; as own) {
+      <p class="muted">{{ own.isPublished ? 'Опубликовано' : 'Черновик' }}</p>
+      <div class="actions">
+        @if (item.type === 0) {
+          <a mat-stroked-button [routerLink]="['/exercises', item.id, 'edit']">Редактировать</a>
+        }
+        @if (!own.isPublished) {
+          <button mat-flat-button [disabled]="pending()" (click)="publish()">Опубликовать</button>
+        }
+        <button mat-stroked-button [disabled]="pending()" (click)="remove()">Удалить</button>
+      </div>
+    }
+  </section>
+}

@@ -1,0 +1,64 @@
+<p><a [routerLink]="id ? ['/exercises', id] : ['/exercises']">Назад</a></p>
+<h1>{{ id ? 'Редактирование упражнения' : 'Новое упражнение' }}</h1>
+@if (loading()) {
+  <p>Загрузка…</p>
+}
+@if (error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+@if (ready) {
+  <form class="panel stack form-panel" #form="ngForm" (ngSubmit)="save()">
+    @if (!id) {
+      <label
+        >Тип упражнения
+        <select name="type" [(ngModel)]="type">
+          <option [ngValue]="0">Заполнение пропусков</option>
+          <option [ngValue]="1">Сопоставление</option>
+        </select>
+      </label>
+    }
+    <label
+      >Текст упражнения <textarea rows="3" name="text" [(ngModel)]="text" required></textarea>
+    </label>
+    <label
+      >Компетенция
+      <select name="competency" [(ngModel)]="competencyId" required>
+        <option [ngValue]="0" disabled>Выберите компетенцию</option>
+        @for (item of competencies; track item.id) {
+          <option [ngValue]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    @if (type === 0) {
+      <label
+        >Правильный ответ <input name="correctAnswer" [(ngModel)]="correctAnswer" required
+      /></label>
+      @if (id) {
+        <small>Введите правильный ответ для сохранения упражнения.</small>
+      }
+    } @else {
+      @for (pair of pairs; track pair; let i = $index) {
+        <div class="pair">
+          <label>Термин <input [name]="'term' + i" [(ngModel)]="pair.term" required /></label>
+          <label
+            >Определение <input [name]="'definition' + i" [(ngModel)]="pair.definition" required
+          /></label>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="pairs.length === 1"
+            (click)="pairs.splice(i, 1)"
+          >
+            Убрать
+          </button>
+        </div>
+      }
+      <button mat-stroked-button type="button" (click)="pairs.push({ term: '', definition: '' })">
+        Добавить пару
+      </button>
+    }
+    <button mat-flat-button [disabled]="pending() || form.invalid || !validContent">
+      Сохранить
+    </button>
+  </form>
+}
