@@ -7,10 +7,10 @@
   }
 </div>
 <div class="filters">
-  <label>Поиск <input type="search" [(ngModel)]="search" placeholder="Текст упражнения" /></label>
+  <label>Поиск <input type="search" [ngModel]="search" (ngModelChange)="search = $event; savePreferences()" placeholder="Текст упражнения" /></label>
   <label
     >Тип
-    <select [(ngModel)]="selectedType">
+    <select [ngModel]="selectedType" (ngModelChange)="selectedType = $event; savePreferences()">
       <option [ngValue]="-1">Все типы</option>
       @for (type of types; track type) {
         <option [ngValue]="$index">{{ type }}</option>
@@ -19,7 +19,7 @@
   </label>
   <label
     >Компетенция
-    <select [(ngModel)]="selectedCompetency">
+    <select [ngModel]="selectedCompetency" (ngModelChange)="selectedCompetency = $event; savePreferences()">
       <option [ngValue]="-1">Все компетенции</option>
       @for (item of competencies; track item.id) {
         <option [ngValue]="item.id">{{ item.name }}</option>
@@ -28,7 +28,7 @@
   </label>
   <label
     >Вид
-    <select [(ngModel)]="view">
+    <select [ngModel]="view" (ngModelChange)="view = $event; savePreferences()">
       <option value="table">Таблица</option>
       <option value="cards">Карточки</option>
     </select>

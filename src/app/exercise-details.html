@@ -51,9 +51,7 @@
     @if (ownExercise; as own) {
       <p class="muted">{{ own.isPublished ? 'Опубликовано' : 'Черновик' }}</p>
       <div class="actions">
-        @if (item.type === 0) {
-          <a mat-stroked-button [routerLink]="['/exercises', item.id, 'edit']">Редактировать</a>
-        }
+        <a mat-stroked-button [routerLink]="['/exercises', item.id, 'edit']">Редактировать</a>
         @if (!own.isPublished) {
           <button mat-flat-button [disabled]="pending()" (click)="publish()">Опубликовать</button>
         }

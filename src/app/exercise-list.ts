@@ -6,6 +6,15 @@ import { Api, Competency, errorMessage, Exercise, exerciseTypes } from './api';
 
 type SortColumn = 'id' | 'text' | 'type' | 'competency';
 
+interface ExerciseListPreferences {
+  search: string;
+  selectedType: number;
+  selectedCompetency: number;
+  view: string;
+  sortColumn: SortColumn;
+  ascending: boolean;
+}
+
 @Component({
   imports: [MatButtonModule, FormsModule, RouterLink],
   templateUrl: './exercise-list.html',
@@ -25,6 +34,7 @@ export class ExerciseList implements OnInit {
   error = '';
 
   async ngOnInit() {
+    this.restorePreferences();
     try {
       [this.exercises, this.competencies] = await Promise.all([
         this.api.request<Exercise[]>('GET', 'exercises'),
@@ -44,6 +54,44 @@ export class ExerciseList implements OnInit {
   sortBy(column: SortColumn) {
     this.ascending = this.sortColumn !== column || !this.ascending;
     this.sortColumn = column;
+    this.savePreferences();
+  }
+
+  savePreferences() {
+    const preferences: ExerciseListPreferences = {
+      search: this.search,
+      selectedType: this.selectedType,
+      selectedCompetency: this.selectedCompetency,
+      view: this.view,
+      sortColumn: this.sortColumn,
+      ascending: this.ascending,
+    };
+    try {
+      sessionStorage.setItem(this.preferencesKey, JSON.stringify(preferences));
+    } catch {
+      // The list remains usable when browser storage is unavailable.
+    }
+  }
+
+  private restorePreferences() {
+    try {
+      const stored = sessionStorage.getItem(this.preferencesKey);
+      if (!stored) return;
+
+      const preferences: Partial<ExerciseListPreferences> = JSON.parse(stored);
+      this.search = preferences.search ?? this.search;
+      this.selectedType = preferences.selectedType ?? this.selectedType;
+      this.selectedCompetency = preferences.selectedCompetency ?? this.selectedCompetency;
+      this.view = preferences.view ?? this.view;
+      this.sortColumn = preferences.sortColumn ?? this.sortColumn;
+      this.ascending = preferences.ascending ?? this.ascending;
+    } catch {
+      // The list uses its defaults when stored preferences cannot be read.
+    }
+  }
+
+  private get preferencesKey() {
+    return 'exercise-list:' + (this.api.session()?.id ?? 'guest');
   }
 
   sortMark(column: SortColumn) {

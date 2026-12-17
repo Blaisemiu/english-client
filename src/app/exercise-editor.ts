@@ -28,12 +28,19 @@ export class ExerciseEditor implements OnInit {
       this.competencies = await this.api.request<Competency[]>('GET', 'competencies');
       if (this.id) {
         const exercise = await this.api.request<Exercise>('GET', 'exercises/' + this.id);
-        if (exercise.type !== 0) {
-          this.error = 'Редактировать можно упражнения на заполнение пропусков.';
-          return;
+        this.type = exercise.type;
+        if (exercise.type === 1) {
+          const editable = await this.api.request<Exercise & { pairs: Pair[] }>(
+            'GET',
+            'exercises/' + this.id + '/matching',
+          );
+          this.pairs = editable.pairs;
+          this.text = editable.text;
+          this.competencyId = editable.competencyId;
+        } else {
+          this.text = exercise.text;
+          this.competencyId = exercise.competencyId;
         }
-        this.text = exercise.text;
-        this.competencyId = exercise.competencyId;
       }
       this.ready = true;
     } catch (error) {
@@ -46,7 +53,9 @@ export class ExerciseEditor implements OnInit {
   get validContent() {
     if (!this.text.trim() || !this.competencyId) return false;
     if (this.type === 0) return !!this.correctAnswer.trim();
-    return this.pairs.every((pair) => pair.term.trim() && pair.definition.trim());
+    return (
+      this.pairs.length > 0 && this.pairs.every((pair) => pair.term.trim() && pair.definition.trim())
+    );
   }
 
   async save() {
@@ -57,27 +66,17 @@ export class ExerciseEditor implements OnInit {
       term: pair.term.trim(),
       definition: pair.definition.trim(),
     }));
-    const terms = pairs.map((pair) => pair.term.toLowerCase());
-    if (this.type === 1 && new Set(terms).size !== terms.length) {
-      this.error = 'Термины в парах должны быть разными.';
-      return;
-    }
+    const requestBody =
+      this.type === 1 ? { ...body, pairs } : { ...body, correctAnswer: this.correctAnswer.trim() };
     this.pending.set(true);
     try {
       if (this.id) {
-        await this.api.request('PUT', 'exercises/' + this.id, {
-          ...body,
-          correctAnswer: this.correctAnswer.trim(),
-        });
+        const path = 'exercises/' + this.id + (this.type === 1 ? '/matching' : '');
+        await this.api.request('PUT', path, requestBody);
         await this.router.navigate(['/exercises', this.id]);
       } else {
-        const created =
-          this.type === 1
-            ? await this.api.request<Exercise>('POST', 'exercises/matching', { ...body, pairs })
-            : await this.api.request<Exercise>('POST', 'exercises', {
-                ...body,
-                correctAnswer: this.correctAnswer.trim(),
-              });
+        const path = this.type === 1 ? 'exercises/matching' : 'exercises';
+        const created = await this.api.request<Exercise>('POST', path, requestBody);
         await this.router.navigate(['/exercises', created.id]);
       }
     } catch (error) {
