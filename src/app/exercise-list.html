@@ -1,7 +1,9 @@
 <div class="page-heading">
   <h1>Упражнения</h1>
   @if (api.session()?.role === 'Teacher') {
-    <a mat-flat-button routerLink="/exercises/new">Добавить упражнение</a>
+    <a mat-flat-button class="add-exercise-button" routerLink="/exercises/new">
+  Добавить упражнение
+</a>
   }
 </div>
 <div class="filters">

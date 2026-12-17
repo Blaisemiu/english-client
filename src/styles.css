@@ -142,3 +142,7 @@ td {
     justify-self: start;
   }
 }
+.add-exercise-button {
+  --mat-button-filled-container-color: #005CBB;
+  --mat-button-filled-label-text-color: #ffffff;
+}
